@@ -2,10 +2,9 @@ import axios from "axios";
 import { useAuthStore } from "../../stores/authStore";
 
 let urlLocal = 'http://localhost:8000' 
-let urlTunnel = 'https://buyandoback.share.zrok.io'
 
 const api = axios.create({
-    baseURL: urlTunnel,
+    baseURL: urlLocal,
     headers: {
         'Content-Type': 'application/x-www-form-urlencoded'
     }

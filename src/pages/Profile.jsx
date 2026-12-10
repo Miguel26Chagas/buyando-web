@@ -5,15 +5,15 @@ import toast, {Toaster} from "react-hot-toast"
 import { useAuthStore } from "../stores/authStore"
 import { Home, Pen } from "lucide-react"
 import api_updateData from "../services/api/api_updateData"
+import { LightBox } from "../components/LightBox"
 
 
 export const Profile = () => {
-    const [name, setName] = useState('') 
-    const [email, setEmail] = useState('')
-    
+    const [isLightBoxOpen, setIsLightBoxOpen] = useState(false)
     const updateData = useAuthStore(state => state.updateUser)
     const user = useAuthStore(state => state.user)
     const token = useAuthStore.getState().token
+    console.log('Token:', token)
 
     const handleAlterPhoto = async (e) => {
         e.preventDefault()
@@ -23,14 +23,14 @@ export const Profile = () => {
         if (!profile_photo) return
 
         if (profile_photo.size > 4 * 1024 * 1024) {
-            toast.error('Imagem muito grande, não pode ter mais de 3MB')
-            e.target.value = null; 
+            toast.error('Imagem muito grande, não pode ter mais de 4MB')
+            e.target.value = ''; 
             return;
         }
 
         if (!profile_photo.type.startsWith('image/')) {
             toast.error('Tipo de Arquivo invalido.')
-            e.target.value = null; 
+            e.target.value = ''; 
             return;
         }
         const previewUrl = URL.createObjectURL(profile_photo)
@@ -41,13 +41,12 @@ export const Profile = () => {
             const formData = new FormData()
             formData.append('photo_file', profile_photo)
 
-            const response = await api_updateData.post('/user/add_photo', formData, {
+            const response = await api_updateData.patch('/user/add_photo', formData, {
                 headers: {
                     'Authorization': `Bearer ${token}`,
-                    'Content-Type': 'multipart/form-data'
                 }
             })
-            console.log('Sucesso!', response?.data)
+            console.log('Sucesso!', response?.data) 
             updateData({profile_photo: response?.data?.url})
             toast.success(response?.data?.msg, {
                 id: loadingToast
@@ -73,9 +72,13 @@ export const Profile = () => {
     }
 
     const avatarUrl =
-      user.profile_photo !== "No Profile Photo"
+      user.profile_photo
         ? user.profile_photo
-        : `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(user.name)}`
+        : `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(user.name || 'User')}`
+    const lightboxAvatarUrl = avatarUrl.replace(
+      /([,])([hw])_100(?=,|\/|$)/g,
+      "$1$2_400",
+    )
 
     return (
         <div className="relative">
@@ -93,7 +96,12 @@ export const Profile = () => {
                 <Toaster/>
                 <div className="flex">
                     <div className="relative mt-3 w-[35%] mr-5 max-w-[150px]">
-                        <img src={avatarUrl} alt="" className=" w-full rounded-xl"/>
+                        <img
+                            src={avatarUrl}
+                            alt="Foto de perfil"
+                            onClick={() => setIsLightBoxOpen(true)}
+                            className="w-full rounded-xl cursor-pointer"
+                        />
                         <label 
                             htmlFor="photo_file"
                             className="cursor-pointer absolute bottom-5 bg-secondary/95 rounded-full p-2  shadow-sm -right-2"
@@ -114,6 +122,10 @@ export const Profile = () => {
                         <p className="text-gray-400 text-[12pt]">{user.email}</p>
                     </div>
                 </div>
+
+                {isLightBoxOpen && (
+                    <LightBox imageUrl={lightboxAvatarUrl} onClose={() => setIsLightBoxOpen(false)} />
+                )}
 
                 <form>
                     

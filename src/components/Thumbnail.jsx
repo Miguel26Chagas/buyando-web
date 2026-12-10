@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react"
 import { createPortal } from "react-dom"
 import { Link, useNavigate } from "react-router-dom"
-import { ShoppingBag, LogOut, Settings, User, Wallet, Store} from "lucide-react"
+import { ShoppingBag, LogOut, Settings, User, Wallet, Store, ClipboardList, Handshake } from "lucide-react"
 import { motion, AnimatePresence } from "motion/react"
 import { useAuthStore } from "../stores/authStore"
 
@@ -58,9 +58,9 @@ export const Thumbnail = () => {
   if (!user) return null
 
   const avatarUrl =
-    user.profile_photo !== "No Profile Photo"
+    user.profile_photo
       ? user.profile_photo
-      : `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(user.name)}`
+      : `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(user.name || "User")}`
 
   const handleLogout = () => {
     logout()
@@ -127,11 +127,32 @@ export const Thumbnail = () => {
           </div>
           <div className="py-1.5">
             <button
-              onClick={() => setIsOpen(false)}
+              onClick={() => {
+                setIsOpen(false)
+                navigate("/user/store")
+              }}
               className="flex items-center w-100 px-4 text-sm py-2  font-bold text-cyan-600 hover:bg-zinc-800 transition-colors"
             >
-               <Store size={16} className="mr-4"/> Começe a vender
+              <Store size={16} className="mr-4"/> {user.role === "SELLER" ? "Administre sua loja" : "Comece a vender"}
             </button>
+            {user.role === "SELLER" && (
+              <>
+                <Link
+                  to="/seller/orders"
+                  onClick={() => setIsOpen(false)}
+                  className="flex items-center px-4 py-2 text-sm font-bold text-cyan-600 hover:bg-zinc-800 transition-colors"
+                >
+                  <ClipboardList size={16} className="mr-4" /> Ver pedidos
+                </Link>
+                <Link
+                  to="/seller/sales"
+                  onClick={() => setIsOpen(false)}
+                  className="flex items-center px-4 py-2 text-sm font-bold text-cyan-600 hover:bg-zinc-800 transition-colors"
+                >
+                  <Handshake size={16} className="mr-4" /> Minhas vendas
+                </Link>
+              </>
+            )}
           </div>
           <div className="py-1.5 border-t border-gray-100 border-zinc-800">
             <button

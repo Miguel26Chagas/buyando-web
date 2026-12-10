@@ -14,9 +14,9 @@ export const Header = () => {
     const previous = scrollY.getPrevious() ?? 0
     const diff = latest - previous
 
-    if (latest <= 60) {
+    if (latest <= 30) {
       setVisible(true)
-    } else if (Math.abs(diff) >= 30) {
+    } else if (Math.abs(diff) >= 15) {
       setVisible(diff <= 0)
     }
   })

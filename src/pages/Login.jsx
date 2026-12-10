@@ -30,12 +30,19 @@ export const Login = () => {
             const { data: userData } = await api.get('/user/me', {headers: {Authorization: `Bearer ${token}`}})
             login(userData, token)
 
-            toast.success('Login realizado com sucesso!')
-            navigate('/user/dashboard')
+            toast.success('Login realizado com sucesso!', {
+                position: "top-center",
+                duration: 3000
+            })
+
+            setTimeout(() => navigate('/user/dashboard'), 1000)
         } catch (error) {
             console.error("Erro ao logar:", error?.response?.data || error.message);
             const errorMsg = error?.response?.data?.detail || error.message
-            toast.error(errorMsg)
+            toast.error(errorMsg, {
+                position: "top-center",
+                duration: 10000
+            })
         } finally {
             setLoading(false);
         }
@@ -60,7 +67,7 @@ export const Login = () => {
                         autoFocus
                         onChange={(e) => {setUsername(e.target.value)}}
                         name="username" id="username"
-                        placeholder="Nome ou Email"className="bg-gray-400/19 w-full p-2 pl-3.5 mt-2 mb-8 rounded-3xl" required />
+                        placeholder="Telefone ou Email"className="bg-gray-400/19 w-full p-2 pl-3.5 mt-2 mb-8 rounded-3xl" required />
                 </div>
                 <div className="input-group relative w-[90%] max-w-75">
                     {/* <label htmlFor="password">Senha</label> */}

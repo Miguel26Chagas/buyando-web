@@ -8,7 +8,7 @@ import api from "../services/api/api"
 
 export const Register = () => {
     const [name, setName] = useState('')
-    const [email, setEmail] = useState('')
+    const [number_or_email  , setNumber_Phone_or_Email] = useState('')
     const [password, setPassword] = useState('')
     const [photo_file, setPhoto_File] = useState(null)
     const [loading, setLoading] = useState(false)
@@ -30,8 +30,14 @@ export const Register = () => {
         const formData = new FormData()
 
         formData.append('name', name)
-        formData.append('email', email)
+        formData.append('number_or_email', number_or_email)
         formData.append('password', password)
+        if (number_or_email.includes('@')) {
+            formData.append('email', number_or_email)
+        } else {
+            formData.append('number_phone', number_or_email)
+        }
+
         if (photo_file) {
             formData.append('photo_file', photo_file)
         }
@@ -48,20 +54,23 @@ export const Register = () => {
             const response = await api_register.post('auth/register', formData)
             console.log('Registado Com Sucesso!')
             console.log(response)
-            toast.success('Conta criada com sucesso!')
-            nowLogin(name || email, password)
+            toast.success('Conta criada com sucesso!', {
+                position: "top-center",
+                duration: 10000
+            })
+            nowLogin(name || number_or_email, password)
 
         } catch (error) {
             console.error('erro ao Registar', error?.response?.data || error.message)
             const erroMsg = error?.response?.data?.detail || error.message
-            toast.error(erroMsg)
+            toast.error(erroMsg, {
+                position: "top-center",
+                duration: 10000
+            })
         } finally {
             setLoading(false)
         }
     }
-
-    console.log('olhe olhe', photo_file)
-
 
     return(
         <div className="login-form h-[100dvh]">
@@ -72,7 +81,7 @@ export const Register = () => {
                 <h1 className="text-primary mt-3 text-2xl">Buyando</h1>
             </div>
             <h2 className="my-3 text-xl text-gray-700">Registrar</h2>
-            <Toaster position="top-right" />
+            <Toaster />
             <form className="flex flex-col items-center pb-7" encType="multipart/form-data" onSubmit={handleRegister}>
                 <div className="input-group w-[90%] max-w-75">
                     {/* <label htmlFor="username" className="">Nome ou Email</label> */}
@@ -87,11 +96,11 @@ export const Register = () => {
                 <div className="input-group w-[90%] max-w-75">
                     {/* <label htmlFor="username" className="">Nome ou Email</label> */}
                     <input
-                        type="email"
-                        value={email}
-                        onChange={(e)=> setEmail(e.target.value)}
-                        name="name" id="name"
-                        placeholder="Email (ex: exemplo@gmail.com)"className="bg-gray-400/19 p-2 pl-3.5 mt-2 mb-8 w-full rounded-3xl" required />
+                        type="text"
+                        value={number_or_email}
+                        onChange={(e)=> setNumber_Phone_or_Email(e.target.value)}
+                        name="number_or_email" id="number_or_email"
+                        placeholder="insira um Telefone ou email"className="bg-gray-400/19 p-2 pl-3.5 mt-2 mb-8 w-full rounded-3xl" required />
                 </div>
                 <div className="input-group relative w-[90%] max-w-75">
                     {/* <label htmlFor="password">Senha</label> */}

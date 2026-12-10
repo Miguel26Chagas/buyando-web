@@ -5,6 +5,7 @@ import { Home } from "./pages/Home";
 import { Register } from "./pages/Register";
 import { UserUI } from "./pages/UserUI"
 import { Profile } from "./pages/Profile";
+import { StoreUser } from "./pages/Store";
 import { GuardRoute } from "./guards/guardRoutes";
 
 export const App = () => {
@@ -22,6 +23,9 @@ export const App = () => {
         </Route>
         <Route element={<GuardRoute />}>
           <Route path="/user/profile" element={<Profile />} />
+        </Route>
+        <Route element={<GuardRoute />}>
+          <Route path="/user/store" element={<StoreUser />} />
         </Route>
       </Routes>
     </BrowserRouter>
